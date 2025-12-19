@@ -5,9 +5,11 @@ import java.util.concurrent.TimeUnit;
 public class CacheData {
     public Long ttl;// time to live
     public String key;
-    CacheData( final String key, final Long ttl){
+    public String val;
+    CacheData( final String key, final String val, final Long ttl){
         this.ttl = ttl;
         this.key = key;
+        this.val = val;
     }
 
 }

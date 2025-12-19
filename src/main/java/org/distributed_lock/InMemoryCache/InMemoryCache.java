@@ -6,7 +6,8 @@ public class InMemoryCache implements Cache{
     @Override
     public boolean put(String key, String val, Long duration, TimeUnit unit) {
         if(CacheRepo.redis.containsKey(key))return false;
-        CacheData cacheData = new CacheData(key, getTimeInMillis( duration, unit));
+        Long ttl =  getTimeInMillis(duration, unit);
+        CacheData cacheData = new CacheData(key,val, ttl);
         CacheRepo.redis.put(key, cacheData);
         CacheRepo.evictionData.offer(cacheData);
         return true;
@@ -16,6 +17,14 @@ public class InMemoryCache implements Cache{
     public void delete(String key) {
         if(!CacheRepo.redis.containsKey(key))return;
         CacheRepo.redis.remove(key);
+    }
+
+    @Override
+    public String get(String key) {
+        if(!CacheRepo.redis.containsKey(key)){
+            throw new RuntimeException("key not present for key : " + key);
+        }
+        return CacheRepo.redis.get(key).val;
     }
 
     private static Long getTimeInMillis(Long duration, TimeUnit unit){
