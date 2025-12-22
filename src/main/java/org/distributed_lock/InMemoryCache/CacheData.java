@@ -6,10 +6,9 @@ public class CacheData {
     public Long ttl;// time to live
     public String key;
     public String val;
-    CacheData( final String key, final String val, final Long ttl){
+    public CacheData(final String key, final String val, final Long ttl){
         this.ttl = ttl;
         this.key = key;
         this.val = val;
     }
-
 }

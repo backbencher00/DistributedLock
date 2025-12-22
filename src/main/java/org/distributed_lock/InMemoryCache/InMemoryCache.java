@@ -3,6 +3,7 @@ package org.distributed_lock.InMemoryCache;
 import java.util.concurrent.TimeUnit;
 
 public class InMemoryCache implements Cache{
+
     @Override
     public boolean put(String key, String val, Long duration, TimeUnit unit) {
         if(CacheRepo.redis.containsKey(key))return false;
@@ -17,14 +18,19 @@ public class InMemoryCache implements Cache{
     public void delete(String key) {
         if(!CacheRepo.redis.containsKey(key))return;
         CacheRepo.redis.remove(key);
+        return;
     }
 
     @Override
     public String get(String key) {
-        if(!CacheRepo.redis.containsKey(key)){
-            throw new RuntimeException("key not present for key : " + key);
+        CacheData cd = CacheRepo.redis.get(key);
+        if(cd == null) return "-1";
+
+        if(cd.ttl < System.currentTimeMillis()){
+            CacheRepo.redis.remove(key);
+            return "-1";
         }
-        return CacheRepo.redis.get(key).val;
+        return cd.val;
     }
 
     private static Long getTimeInMillis(Long duration, TimeUnit unit){
